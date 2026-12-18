@@ -1,4 +1,5 @@
 const UserService = require('../service/UserService');
+const constants = require('../constants');
 
 const userService = new UserService();
 
@@ -8,13 +9,13 @@ static async getAllUsers(req, res) {
       console.info('Request to Get All Users.');
       const users = await userService.getAllUsers();
       return res.status(200).json({
-        status: 'Success',
+        status: constants.STATUS.SUCCESS,
         message: 'Users fetched successfully.',
         data: users,
       });
     } catch (error) {
       console.error('Error fetching users', { message: error.message });
-      return res.status(500).json({
+      return res.status(error.statusCode || 500).json({
         status: 'Error fetching users',
         message: 'Error fetching users.',
         error: error.message,
@@ -27,13 +28,13 @@ static async getAllUsers(req, res) {
       const { id } = req.params;
       const user = await userService.getUserById(id);
       return res.status(200).json({
-        status: 'Success',
+        status: constants.STATUS.SUCCESS,
         message: 'User fetched successfully.',
         data: user,
       });
     } catch (error) {
        console.error('Error fetching user by id', { message: error.message });
-       return res.status(500).json({
+       return res.status(error.statusCode || 500).json({
         status: 'Error fetching users',
         message: 'Error fetching users.',
         error: error.message,
@@ -47,13 +48,13 @@ static async getAllUsers(req, res) {
       console.info('Request to Create User.', { userData });
       const user = await userService.createUser(userData);
       return res.status(201).json({
-        status: 'Success',
+        status: constants.STATUS.SUCCESS,
         message: 'User created successfully.',
         data: user,
       });
     } catch (error) {
        console.error('Error creating user', { message: error.message });
-       return res.status(500).json({
+       return res.status(error.statusCode || 500).json({
         status: 'Error fetching users',
         message: 'Error fetching users.',
         error: error.message,
@@ -73,7 +74,7 @@ static async getAllUsers(req, res) {
       });
     } catch (error) {
         console.error('Error updating user', { message: error.message });
-      return res.status(500).json({ 
+      return res.status(error.statusCode || 500).json({ 
         status: 'Error updating user',
         message: 'Error updating user.',
         error: error.message,
@@ -86,12 +87,12 @@ static async getAllUsers(req, res) {
       const { id } = req.params;
       await userService.deleteUser(id);
       return res.status(200).json({
-        status: 'Success',
+        status: constants.STATUS.SUCCESS,
         message: 'User deleted successfully.',
       });
     } catch (error) {
         console.error('Error deleting user', { message: error.message });
-        return res.status(500).json({
+        return res.status(error.statusCode || 500).json({
             status: 'Error deleting user',
             message: 'Error deleting user.',
             error: error.message,

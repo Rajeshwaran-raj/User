@@ -1,33 +1,23 @@
-require('dotenv').config();
+require('dotenv').config({ quiet: true });
+const { sslMode, buildSslOptions } = require('./ssl.config');
 
-
-console.info('Using DB password from db.config.js file', process.env.DB_PASSWORD);
 console.log("NODE_ENV is:", process.env.NODE_ENV);
-// console.log("dialect is:", config.local.dialect || config.development.dialect);
+console.info('SSL mode from db.config.js file', sslMode);
 
-module.exports = {
-  development: {
-    username: process.env.DB_USERNAME,
-    password: process.env.DB_PASSWORD,
-    database: process.env.DB_NAME,
-    host: process.env.DB_HOST,
-    dialect: 'postgres'
+const baseConfig = {
+  username: process.env.DB_USERNAME,
+  password: process.env.DB_PASSWORD,
+  database: process.env.DB_NAME,
+  host: process.env.DB_HOST,
+  port: Number(process.env.DB_PORT) || 5432,
+  dialect: 'postgres',
+  dialectOptions: {
+    ssl: buildSslOptions(),
   },
-  local: {
-    username: process.env.DB_USERNAME,
-    password: process.env.DB_PASSWORD,
-    database: process.env.DB_NAME,
-    host: process.env.DB_HOST,
-    dialect: 'postgres'
-  },
-    production: {
-    username: process.env.DB_USERNAME,
-    password: process.env.DB_PASSWORD,
-    database: process.env.DB_NAME,
-    host: process.env.DB_HOST,
-    dialect: 'postgres'
-  }
 };
 
-
-
+module.exports = {
+  development: { ...baseConfig },
+  local: { ...baseConfig },
+  production: { ...baseConfig },
+};

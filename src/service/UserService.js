@@ -1,7 +1,8 @@
 const { DataTypes } = require('sequelize');
-const User  = require('../../models/user');
 const db = require('../../Connection');
 const UserRepository = require('../repository/UserRepository');
+const NotFoundError = require('../errors/NotFoundError');
+const constants = require('../constants');
 
 const userModel = require('../../models/user')(
   db.sequelize,

@@ -5,20 +5,12 @@ Express + Sequelize User API on **Node.js 26.15.1 (LTS)** / npm 11.21.3, backed 
 ## SSL / TLS (required)
 
 The database server only accepts encrypted connections; connections without SSL are rejected.
-The server certificate is issued by the Nimbuz CA and renewed automatically.
-
-The app connects with the equivalent of:
-
-```
-postgresql://postgres:<password>@ssl-on-postgresql.env-hlwwwvfzv2:5432/postgres?sslmode=verify-full&sslrootcert=nimbuz-tools-root-ca.crt
-```
+SSL is handled in `config/db.config.js` and switched on with one env value, so no CA certificate files are needed.
 
 ### Setup
 
-1. Download the Nimbuz CA certificate once and save it as `certs/nimbuz-tools-root-ca.crt`
-   (the `certs/*.crt` files are git-ignored).
-2. Copy `.env.example` to `.env` and set `DB_PASSWORD`.
-3. Install and start (runs the migrations, then the server):
+1. Copy `.env.example` to `.env` and set `DB_PASSWORD`.
+2. Install and start (runs the migrations, then the server):
 
 ```
 nvm use          # picks up .nvmrc -> 26.15.1
@@ -30,12 +22,10 @@ npm start
 
 | Variable | Default | Description |
 |---|---|---|
-| `DB_SSL_MODE` | `verify-full` | `require` (encrypt only), `verify-ca` (encrypt + verify CA), `verify-full` (encrypt + verify CA and hostname) |
-| `DB_SSL_ROOT_CERT` | none | Path to the CA certificate. Required for `verify-ca` and `verify-full` |
+| `DB_SSL` | `true` | `true` = encrypted connection (server certificate not verified), `false` = plain connection for local development |
 | `DB_PORT` | `5432` | Database port |
 
-The same SSL settings are used by the app (`Connection.js`) and by `sequelize-cli` migrations
-(`config/db.config.js`), both built from `config/ssl.config.js`. `sslmode=disable` is not supported.
+The same settings are used by the app (`Connection.js`) and by `sequelize-cli` migrations (`config/db.config.js`).
 
 # User API Endpoints
 

@@ -1,8 +1,16 @@
 require('dotenv').config({ quiet: true });
-const { sslMode, buildSslOptions } = require('./ssl.config');
+
+// SSL is required by the database server; connections without SSL are rejected.
+// DB_SSL=true  -> encrypted connection (server certificate is not verified, no CA file needed)
+// DB_SSL=false -> plain connection (local development only)
+const sslEnabled = (process.env.DB_SSL || 'true').toLowerCase() === 'true';
+
+const dialectOptions = sslEnabled
+  ? { ssl: { require: true, rejectUnauthorized: false } }
+  : {};
 
 console.log("NODE_ENV is:", process.env.NODE_ENV);
-console.info('SSL mode from db.config.js file', sslMode);
+console.info('SSL enabled from db.config.js file', sslEnabled);
 
 const baseConfig = {
   username: process.env.DB_USERNAME,
@@ -11,13 +19,13 @@ const baseConfig = {
   host: process.env.DB_HOST,
   port: Number(process.env.DB_PORT) || 5432,
   dialect: 'postgres',
-  dialectOptions: {
-    ssl: buildSslOptions(),
-  },
+  dialectOptions,
 };
 
 module.exports = {
   development: { ...baseConfig },
   local: { ...baseConfig },
   production: { ...baseConfig },
+  sslEnabled,
+  dialectOptions,
 };

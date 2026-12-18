@@ -1,6 +1,7 @@
 require('dotenv').config();
 const Sequelize = require('sequelize');
 const pg = require('pg');
+const { dialectOptions } = require('./config/db.config');
 
 const host = process.env.DB_HOST;
 const port = process.env.DB_PORT;
@@ -23,6 +24,7 @@ const sequelize = new Sequelize(name, user, process.env.DB_PASSWORD, {
   port,
   dialectOptions: {
     connectTimeout: 60000,
+    ...dialectOptions,
   },
   logging: console.log, 
 });
